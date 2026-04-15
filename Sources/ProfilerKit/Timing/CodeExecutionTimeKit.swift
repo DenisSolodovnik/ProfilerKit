@@ -1,5 +1,5 @@
 //
-//  TimingKit.swift
+//  CodeExecutionTimeKit.swift
 //  ProfileKit
 //
 //  Created by Денис Солодовник on 20.02.2026.
@@ -8,9 +8,10 @@
 import Foundation
 import Darwin
 
-public struct TimingKitParameters {
+public struct CodeExecutionTimeKitParameters {
 
     let isLogEnabled: Bool
+    let logTotalTime: Bool
     let prefix: String
     let decimalCount: Int
     let skipFirstIterations: Int
@@ -23,12 +24,14 @@ public struct TimingKitParameters {
     ///   - numberOfChecks: Number of code checks
     public init(
         logEnabled: Bool = true,
+        logTotalTime: Bool = true,
         prefix: String = "Test result",
         decimalCount: Int = 5,
         skipFirstIterations: Int = 50,
         iterations: Int = 150
     ) {
         self.isLogEnabled = logEnabled
+        self.logTotalTime = logTotalTime
         self.prefix = prefix
         self.decimalCount = decimalCount
         self.skipFirstIterations = skipFirstIterations
@@ -49,7 +52,7 @@ private let secondsPerTickFactor: Double = {
 }()
 
 // TimingKit is used to test code execution speed.
-public struct TimingKit {
+public struct CodeExecutionTimeKit {
 
     public init() {}
 
@@ -60,7 +63,7 @@ public struct TimingKit {
     /// - Returns: Average execution time in seconds over collected samples.
     public func test(
         function: () -> Void,
-        parameters: TimingKitParameters = .init()
+        parameters: CodeExecutionTimeKitParameters = .init()
     ) -> Double {
 
         // Enforce a minimum number of total iterations (10) to stabilize results.
@@ -105,10 +108,16 @@ public struct TimingKit {
 
         // With warmupCount <= iterations - 1, timings is guaranteed to be non-empty.
         let samplesCount = timings.count
-        let average = timings.reduce(0, +) / Double(samplesCount)
+        let total = timings.reduce(0, +)
+        let average = total / Double(samplesCount)
 
         if parameters.isLogEnabled {
             let str = String(format: "\(parameters.prefix): %.\(parameters.decimalCount)f sec.", average)
+            print(str)
+        }
+
+        if parameters.logTotalTime {
+            let str = String(format: "\(parameters.prefix): total: %.\(parameters.decimalCount)f sec. in %d iterations", total, samplesCount)
             print(str)
         }
 
