@@ -126,7 +126,7 @@ public struct CodeExecutionTimeKit {
 }
 
 #else
-public struct TimingKit {
+public struct CodeExecutionTimeKitParameters {
 
     public init() {}
 
